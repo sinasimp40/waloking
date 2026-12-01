@@ -2,10 +2,14 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { X, Search, Tv, Signal, Volume2, VolumeX, ChevronLeft, ChevronRight, Loader2, WifiOff, RefreshCw } from 'lucide-react'
 import Hls from 'hls.js'
-import { MediaPlayer as DashMediaPlayer } from 'dashjs'
 import useStore from '../store/useStore'
 import { getDefaultAccent } from '../lib/accent'
 
+// Dash.js is loaded as a classic script (see index.html) so its internal bundle
+// stays separate from Vite's React bundle.
+function createDashPlayer() {
+  return window.dashjs?.MediaPlayer?.().create() || null
+}
 function parseM3U(text) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
   const channels = []
@@ -198,7 +202,8 @@ export default function IPTVPlayer() {
     if (isDash) {
       // MPEG-DASH stream via dash.js
       try {
-        const player = DashMediaPlayer().create()
+        const player = createDashPlayer()
+        if (!player) throw new Error('Dash.js is unavailable')
         player.initialize(video, url, true)
         player.on('playbackPlaying', () => setVidStatus('playing'))
         player.on('playbackError', () => { setVidStatus('error'); setVidError('Stream unavailable or format unsupported') })
@@ -469,3 +474,4 @@ export default function IPTVPlayer() {
     </div>
   )
 }
+

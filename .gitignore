@@ -1,4 +1,51 @@
-*.zip
-.env
+# Dependencies
 node_modules/
+
+# Environment and runtime data
+.env
+.env.*
+!.env.example
 update-server/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Build packages and generated application output
+*.zip
+*.exe
+*.msi
+*.asar
+*.log
+*.tmp
+*.cache
+dist/
+dist-electron/
+dist-electron-local/
+release/
+releases/
+
+# Generated update packages and build working directories
+update-server/public/balok-updates/
+update-server/public/updates/
+update-server/.balok-builds/
+update-server/balok-branding/
+
+# Temporary inspection/test output
+_gmenu-test/
+_inspect-gmenu/
+_inspect-*/
+_asar-extracted/
+coverage/
+test-results/
+playwright-report/
+.build-jobs/
+.ota-pending/
+.ota-install.lock
+build-log.txt
+.build-rc.tmp
+
+# Local editor/cache files
+.vite/
+*.bak

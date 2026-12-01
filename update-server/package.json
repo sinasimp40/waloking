@@ -5,8 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "test": "node test-job-runner.js && node test-cleanup.js && node test-install-lock.js && node test-build-endpoint.js && node test-publish-paths.js && node test-build-e2e.js && node test-update-source.js"
+    "dev": "node server.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.6",

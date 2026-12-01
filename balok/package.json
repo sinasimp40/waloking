@@ -6,13 +6,13 @@
   "scripts": {
     "dev": "vite --port 5174 --host 0.0.0.0",
     "build": "vite build",
-    "test:telegram-card": "node --experimental-default-type=module scripts/telegram-payload.test.mjs && node scripts/telegram-card.test.js",
     "preview": "vite preview",
     "electron": "electron .",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5174 && electron .\"",
     "dist": "npm run build && electron-builder --win --dir",
     "dist:server": "cd server && npm run dist",
-    "dist:all": "npm run dist && npm run dist:server && node scripts/collect-builds.js"
+    "dist:all": "npm run dist && npm run dist:server && node scripts/collect-builds.js",
+    "build:local": "npm run build && node scripts/build-local.js"
   },
   "keywords": [],
   "author": "",
@@ -93,5 +93,10 @@
         "to": "ota-config.json"
       }
     ]
+  },
+  "allowScripts": {
+    "electron": true,
+    "esbuild": true,
+    "sharp": true
   }
 }

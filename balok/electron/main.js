@@ -393,6 +393,30 @@ function createWindow() {
     },
   })
 
+  // Renderer diagnostics: packaging failures used to leave only the frameless
+  // black background. Persist errors next to the portable data so the actual
+  // failed URL/JS error is available after the window is closed.
+  const rendererLogPath = path.join(userDataDir, 'renderer-startup.log')
+  const writeRendererDiagnostic = (kind, details) => {
+    try {
+      const line = `[${new Date().toISOString()}] ${kind}: ${String(details)}\n`
+      fs.appendFileSync(rendererLogPath, line, 'utf8')
+      console.error('[renderer]', line.trim())
+    } catch (_) {}
+  }
+  win.webContents.on('did-fail-load', (_event, code, description, validatedURL, isMainFrame) => {
+    if (!isMainFrame) return
+    writeRendererDiagnostic('did-fail-load', `${code} ${description} (${validatedURL})`)
+  })
+  win.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    if (level >= 2) writeRendererDiagnostic('console', `${message} (${sourceId}:${line})`)
+  })
+  win.webContents.on('render-process-gone', (_event, details) => {
+    writeRendererDiagnostic('render-process-gone', JSON.stringify(details))
+  })
+  ipcMain.on('renderer:startup-error', (_event, details) => {
+    writeRendererDiagnostic('startup-error', details)
+  })
   win.once('ready-to-show', () => {
     // Start maximized (walok parity) unless kiosk already made us fullscreen.
     if (!bootKiosk) win.maximize()
@@ -1322,5 +1346,6 @@ ipcMain.handle('backup:import', async () => {
     return { success: false, error: err.message }
   }
 })
+
 
 

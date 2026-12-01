@@ -19,6 +19,16 @@ Replit's Linux host does not produce the Windows customer launcher.
 
 There is no `npm run build:balok` command in this repository's available scripts.
 
+## One-click local start
+
+From the repository root, double-click `start.bat`, or run `balok\start.bat`.
+If a packaged local client already exists, it opens immediately with no `npm`
+command. On the first run, or when you run `start.bat --rebuild`, it repairs
+Balok dependencies if necessary, builds into `balok\dist-electron-local\`, then
+starts the client. This separate output location avoids a locked old package
+blocking a rebuild. Node.js 22 or newer is required only for the automatic
+repair/build path. This local build is not customer-branded or published to
+the OTA server.
 ## Generic development launcher
 
 The following command does **not** apply customer branding. Its default software
@@ -63,3 +73,4 @@ missing. Fix the installation first; installing Vite globally is not necessary.
 
 This builds the generic launcher. Customer-branded builds and OTA updates use
 the update server's customer build process.
+

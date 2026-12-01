@@ -2,10 +2,14 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Tv, ChevronRight, Shuffle } from 'lucide-react'
 import Hls from 'hls.js'
-import { MediaPlayer as DashMediaPlayer } from 'dashjs'
 import useStore from '../store/useStore'
 import { getDefaultAccent } from '../lib/accent'
 
+// Dash.js is loaded as a classic script (see index.html) so its internal bundle
+// stays separate from Vite's React bundle.
+function createDashPlayer() {
+  return window.dashjs?.MediaPlayer?.().create() || null
+}
 function parseM3U(text) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
   const channels = []
@@ -75,7 +79,8 @@ export default function LiveTVCard() {
 
     if (/\.mpd(\?|$)/i.test(url)) {
       try {
-        const player = DashMediaPlayer().create()
+        const player = createDashPlayer()
+        if (!player) throw new Error('Dash.js is unavailable')
         player.initialize(video, url, true)
         player.on('playbackPlaying', () => setLive(true))
         dashRef.current = player
@@ -197,3 +202,4 @@ export default function LiveTVCard() {
     </motion.div>
   )
 }
+

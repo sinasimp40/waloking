@@ -1,5 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
+// Report renderer boot exceptions to the main process before React can mount.
+// This keeps a packaged startup failure diagnosable instead of a blank window.
+window.addEventListener('error', (event) => {
+  try { ipcRenderer.send('renderer:startup-error', `${event.message} (${event.filename}:${event.lineno})`) } catch (_) {}
+})
+window.addEventListener('unhandledrejection', (event) => {
+  try { ipcRenderer.send('renderer:startup-error', `Unhandled promise rejection: ${String(event.reason)}`) } catch (_) {}
+})
 contextBridge.exposeInMainWorld('electronAPI', {
   minimizeWindow: () => ipcRenderer.send('minimize-window'),
   toggleMaximize: () => ipcRenderer.send('maximize-window'),
@@ -89,3 +97,4 @@ contextBridge.exposeInMainWorld('electronAPI', {
   downloadAndExtractSave: (saveId, savePath, serverUrl, token) => ipcRenderer.invoke('download-and-extract-save', saveId, savePath, serverUrl, token),
 
 })
+

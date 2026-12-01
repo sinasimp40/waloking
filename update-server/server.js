@@ -2712,7 +2712,7 @@ app.get('/api/admin/balok-customers/:channel/logo', requireAdmin, (req, res) => 
 // 7. Record version in DB; clean up workspace
 
 function copyBalokSource(src, dest) {
-  const SKIP = new Set(['node_modules','dist','dist-electron','.balok-builds','.build-jobs','.git','branding'])
+  const SKIP = new Set(['node_modules','dist','dist-electron','dist-electron-local','.balok-builds','.build-jobs','.git','branding'])
   fs.mkdirSync(dest, { recursive: true })
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
     if (SKIP.has(e.name)) continue
@@ -3386,3 +3386,4 @@ if (require.main === module) app.listen(PORT, HOST, () => {
   console.log('IMPORTANT: Make sure port ' + PORT + ' is open in your Windows Firewall.')
   console.log('Run start.bat which adds the firewall rule automatically.')
 })
+
