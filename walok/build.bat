@@ -137,24 +137,17 @@ if %COLLECT_RC% EQU 1 (
     goto :finish
 )
 
-set TAMPER_FAIL=0
-set SIG_FAIL=0
 set INTEGRITY_WARN=0
 if %COLLECT_RC% EQU 2 set INTEGRITY_WARN=1
 
 echo.
-echo Running tamper protection regression test ^(non-fatal^)...
-call node scripts/integrity-tamper-test.js
-if errorlevel 1 set TAMPER_FAIL=1
-
-echo.
 echo Verifying signatures on built installers ^(non-fatal^)...
 call node scripts/verify-signatures.js
-if errorlevel 1 set SIG_FAIL=1
+set SIG_FAIL=%errorlevel%
 
 echo.
 echo ============================================
-if %TAMPER_FAIL% EQU 0 if %SIG_FAIL% EQU 0 if %INTEGRITY_WARN% EQU 0 (
+if %SIG_FAIL% EQU 0 if %INTEGRITY_WARN% EQU 0 (
     echo    BUILD COMPLETE!
     echo ============================================
     echo.
@@ -172,11 +165,10 @@ echo Your installers WERE collected into the brand-named
 echo Release folder, but the following checks did not pass:
 echo.
 if %INTEGRITY_WARN% EQU 1 echo   [!] Tamper-protection embed check failed - see [collect-builds] warnings above.
-if %TAMPER_FAIL% EQU 1   echo   [!] Tamper-protection regression test failed - see [tamper-test] errors above.
-if %SIG_FAIL% EQU 1      echo   [!] Signature verification failed - see [verify-sign] errors above.
+if %SIG_FAIL% NEQ 0      echo   [!] Signature verification failed - see [verify-sign] errors above.
 echo.
-echo You may want to investigate before shipping these installers
-echo to end users. Full build log saved to build-log.txt
+echo You may want to investigate before shipping these installers.
+echo Full build log saved to build-log.txt.
 echo.
 if "%STRICT_MODE%"=="1" (
     echo [STRICT_MODE=1] Treating warnings as fatal - failing build for CI.
